@@ -1,5 +1,3 @@
-!pip install vaderSentiment
-!pip install streamlit
 import datetime as dt
 from pathlib import Path
 import pandas as pd
