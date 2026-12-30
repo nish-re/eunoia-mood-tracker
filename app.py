@@ -1,3 +1,4 @@
+import altair as alt
 import datetime as dt
 from pathlib import Path
 import pandas as pd
@@ -29,7 +30,16 @@ SAMPLE_ROWS = [{"date": "2026-12-26",
         "mood_rating": 5,
         "journal_text": "Great day talking with friends and feeling really calm."}]
 st.set_page_config(page_title=PAGE_TITLE, layout="centered")
-st.title(PAGE_TITLE)
+ACCENT = "#3B6E8C"
+BG = "#F7F9FB"
+st.markdown("<style>.stApp{background:"
+    + BG
+    + ";color:#1F2D3D;}div[data-testid='stForm']{background:#FFF;border:1px"
+    " solid #DCE4EC;border-radius:10px;padding:16px;}</style>",
+    unsafe_allow_html=True)
+st.markdown("<h1 style='color:" + ACCENT + ";margin-bottom:0;'>EUNOIA</h1>",
+    unsafe_allow_html=True)
+st.caption("Mental Health Journal & Mood Tracker")
 analyzer = SentimentIntensityAnalyzer()
 if "journal_df" not in st.session_state:
   if DATA_FILE.exists():
@@ -106,23 +116,50 @@ else:
   display_df = real_df
 
 # Section 2: Mood & Sentiment Charts
+MOOD_DOMAIN = [1, 3, 5]
+MOOD_COLORS = ["#C85A53", "#D4AC3B", "#2B6CB0"]  # Low (1) -> Mid (3) -> High (5)
+SENT_DOMAIN = ["Positive", "Neutral", "Negative"]
+SENT_COLORS = ["#2E8B6E", "#7A8B99", "#C85A53"]
 st.subheader("Mood Trend Over Time")
 if display_df.empty:
-  st.info("Add journal entries above (or turn on the sample entries toggle) to view mood charts.")
+  st.info("Add journal entries above (or turn on the sample entries toggle) to view"
+      " mood charts.")
 else:
   trend_df = display_df.copy()
   trend_df["date_dt"] = pd.to_datetime(trend_df["date"], errors="coerce")
   trend_df["mood_rating"] = pd.to_numeric(trend_df["mood_rating"], errors="coerce")
   trend_df = trend_df.dropna(subset=["date_dt", "mood_rating"]).sort_values("date_dt")
 
-  daily_avg = trend_df.groupby("date_dt", as_index=False)["mood_rating"].mean()
-  daily_avg = daily_avg.set_index("date_dt")
-  st.line_chart(daily_avg["mood_rating"])
+  # 1. Color-Coded Mood Trend Line + Points
+  daily_avg = (trend_df.groupby("date_dt", as_index=False)["mood_rating"]
+      .mean()
+      .rename(columns={"mood_rating": "avg_mood"}))
+  mood_base = alt.Chart(daily_avg).encode(x=alt.X("date_dt:T", title="Date"),
+      y=alt.Y("avg_mood:Q", title="Mood (1-5)", scale=alt.Scale(domain=[1, 5])))
+  mood_viz = (mood_base.mark_line(color="#3B6E8C")
+      + mood_base.mark_circle(size=95).encode(color=alt.Color("avg_mood:Q",
+              title="Mood Scale",
+              scale=alt.Scale(domain=MOOD_DOMAIN, range=MOOD_COLORS)),
+          tooltip=[alt.Tooltip("date_dt:T", title="Date"),
+              alt.Tooltip("avg_mood:Q", title="Avg Mood", format=".2f")])).properties(height=260)
+  st.altair_chart(mood_viz, use_container_width=True)
 
-  st.caption("VADER Sentiment Counts by date")
-  sentiment_by_date = pd.crosstab(trend_df["date_dt"], trend_df["vader_sentiment"])
-  st.bar_chart(sentiment_by_date)
-
+  # 2. Color-Coded VADER Sentiment Bar Chart
+  st.caption("VADER Sentiment Counts by Date")
+  sent_counts = (trend_df.groupby(["date_dt", "vader_sentiment"], as_index=False)
+      .size()
+      .rename(columns={"size": "count"}))
+  sent_viz = (alt.Chart(sent_counts)
+      .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+      .encode(x=alt.X("date_dt:T", title="Date"),
+          y=alt.Y("count:Q", title="Entries", axis=alt.Axis(tickMinStep=1)),
+          color=alt.Color("vader_sentiment:N",
+              title="Sentiment",
+              scale=alt.Scale(domain=SENT_DOMAIN, range=SENT_COLORS)),
+          tooltip=[alt.Tooltip("date_dt:T", title="Date"),
+              alt.Tooltip("vader_sentiment:N", title="Sentiment"),
+              alt.Tooltip("count:Q", title="Entries")]).properties(height=260))
+  st.altair_chart(sent_viz, use_container_width=True)
 
 #Section 3: Word-to-Mood Correlation Messages
 st.subheader("Word & Mood Correlation Messages")
