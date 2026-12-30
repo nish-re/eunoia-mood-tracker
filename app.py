@@ -53,12 +53,7 @@ if "journal_df" not in st.session_state:
 show_samples = st.toggle("Include sample entries", value=False)
 
 # Section 1: Journal Input Form
-MOOD_TITLES = {1: "1 - Very Low",
-    2: "2 - Low",
-    3: "3 - Moderate",
-    4: "4 - Good",
-    5: "5 - Very High",}
-MOOD_SWATCHES = {1: "#C85A53",
+SLIDER_MOOD_COLORS = {1: "#C85A53",
     2: "#D9824A",
     3: "#C99B2E",
     4: "#3E8E7E",
@@ -75,20 +70,15 @@ with st.form("journal_form", clear_on_submit=True):
       min_value=MIN_MOOD,
       max_value=MAX_MOOD,
       value=DEFAULT_MOOD)
-  current_mood_key = int(mood_rating)
-  current_mood_label = MOOD_TITLES.get(current_mood_key, str(mood_rating))
-  current_mood_color = MOOD_SWATCHES.get(current_mood_key, "#3B6E8C")
-  badge_markup = ("<div style='display:inline-block;padding:4px 12px;border-radius:999px;"
-      "background:"
-      + current_mood_color
-      + ";color:#FFFFFF;font-size:0.86rem;font-weight:600;margin-bottom:10px;'>"
-      + current_mood_label
-      + "</div>")
-  st.markdown(badge_markup, unsafe_allow_html=True)
-  journal_text = st.text_area("Journal Entry", placeholder="Write how your day went...", height=110
-)
+  active_slider_color = SLIDER_MOOD_COLORS.get(int(mood_rating), "#3B6E8C")
+  slider_css = ("<style>"
+      + "div[data-testid='stSlider'] div[role='slider'] {"+ "  background-color: "+ active_slider_color
+      + " !important;"+ "  border-color: "+ active_slider_color + " !important;" + "}"
+      + "div[data-testid='stSlider'] [data-testid='stSliderTrackFill'] {"+ "  background-color: "
+      + active_slider_color + " !important;" + "}" + "</style>")
+  st.markdown(slider_css, unsafe_allow_html=True)
+  journal_text = st.text_area("Journal Entry", placeholder="Write how your day went...", height=110)
   submitted = st.form_submit_button("Save Entry")
-
 if submitted:
   cleaned_text = journal_text.strip()
   if not cleaned_text:
