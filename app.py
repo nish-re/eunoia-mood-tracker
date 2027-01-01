@@ -18,7 +18,7 @@ MAX_INSIGHTS = 2
 MOOD_TEXT_LABELS = {1: "Very Bad", 2: "Bad", 3: "Neutral", 4: "Good", 5: "Very Good"}
 COLUMNS = ["date", "mood_rating", "vader_sentiment", "journal_text"]
 SAMPLE_ROWS = [{"date": "2026-12-26", "mood_rating": 2,
-        "journal_text": "I had two practice exams today and felt pretty overwhelmed by the syllabus. Reviewing my exam notes late at night made me tired, though finishing the checklist gave me a small sense of relief."},
+        "journal_text": "I had two practice exams today and felt pretty overwhelmed by the exam syllabus. Reviewing my exam notes late at night made me tired, though finishing the checklist gave me a small sense of relief."},
          {"date": "2026-12-27", "mood_rating": 3,
         "journal_text": "Spent the morning planning my study schedule and reading a chapter on time management. It was an ordinary day"},
          {"date": "2026-12-28", "mood_rating": 4,
