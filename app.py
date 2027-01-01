@@ -221,7 +221,7 @@ if open_my_entries:
           r_mood_word = MOOD_TEXT_LABELS.get(r_mood_int, "Neutral")
           s_val = str(r_item["vader_sentiment"])
           t_val = str(r_item["journal_text"])
-          st.write("Entry "+ str(entry_num) + " | Mood: "+ str(r_mood_int) + " (" + r_mood_word  ") | VADER Sentiment:" + s_val)
+          st.write("Entry " + str(entry_num) + " | Mood: "+ str(r_mood_int) + " (" + r_mood_word  ") | VADER Sentiment:" + s_val)
           st.write(t_val)
           st.divider()
           entry_num = entry_num + 1
