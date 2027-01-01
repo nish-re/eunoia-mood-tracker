@@ -51,7 +51,7 @@ show_samples = st.toggle("Include sample entries", value=False)
 st.subheader("Log a Journal Entry")
 with st.form("journal_form", clear_on_submit=True):
   entry_date = st.date_input("Date", value=dt.date.today())
-  slider_label = (" Enter Current Mood: "
+  slider_label = (" Enter Current Mood: ")
   mood_rating = st.slider(slider_label, min_value=MIN_MOOD, max_value=MAX_MOOD, value=DEFAULT_MOOD)
   mood_meaning = MOOD_TEXT_LABELS.get(int(mood_rating), "Neutral")
   st.caption("Selected Mood: " + str(int(mood_rating)) + " is " + mood_meaning)
