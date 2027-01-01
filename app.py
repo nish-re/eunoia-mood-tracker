@@ -49,12 +49,12 @@ show_samples = st.toggle("Include sample entries", value=False)
 
 # Section 1: Journal Input Form
 st.subheader("Log a Journal Entry")
+slider_label = (" Enter Current Mood: ")
+mood_rating = st.slider(slider_label, min_value=MIN_MOOD, max_value=MAX_MOOD, value=DEFAULT_MOOD)
+mood_meaning = MOOD_TEXT_LABELS.get(int(mood_rating), "Neutral")
+st.caption("Selected Mood: " + str(int(mood_rating)) + " is " + mood_meaning)
 with st.form("journal_form", clear_on_submit=True):
   entry_date = st.date_input("Date", value=dt.date.today())
-  slider_label = (" Enter Current Mood: ")
-  mood_rating = st.slider(slider_label, min_value=MIN_MOOD, max_value=MAX_MOOD, value=DEFAULT_MOOD)
-  mood_meaning = MOOD_TEXT_LABELS.get(int(mood_rating), "Neutral")
-  st.caption("Selected Mood: " + str(int(mood_rating)) + " is " + mood_meaning)
   journal_text = st.text_area("Journal Entry", placeholder="Write how your day went...", height=110)
   submitted = st.form_submit_button("Save Entry")
         
@@ -63,7 +63,7 @@ if submitted:
   if not cleaned_text:
     st.warning("Please write a journal entry before saving.")
   else:
-    compound = int(analyzer.polarity_scores(cleaned_text)["compound"])
+    compound = float(analyzer.polarity_scores(cleaned_text)["compound"])
     if compound <= NEG_CUTOFF:
       sentiment_label = "Negative"
     elif compound >= POS_CUTOFF:
@@ -87,7 +87,7 @@ if show_samples:
   sample_notes_lines = []
   s_idx = 1
   for item in SAMPLE_ROWS:
-    s_compound = int(analyzer.polarity_scores(item["journal_text"])["compound"])
+    s_compound = float(analyzer.polarity_scores(item["journal_text"])["compound"])
     if s_compound <= NEG_CUTOFF:
       s_label = "Negative"
     elif s_compound >= POS_CUTOFF:
@@ -149,7 +149,7 @@ else:
   if filtered_df.empty:
     st.info("No journal text found for " + chosen_date + ".")
   else:
-    vec= CountVectorizer(lowercase=True, stop_words="english", token_pattern=r"(?u)\b[a-zA-Z]{2,}\b",min_df=MIN_DF)
+    vec= CountVectorizer(lowercase=True, stop_words="english", token_pattern=r"(?u)\b[a-zA-Z]{2,}\b")
     mat= vec.fit_transform(filtered_df["journal_text"])
     vocab= vec.get_feature_names_out()
     word_sums=mat.sum(axis=0).A1
